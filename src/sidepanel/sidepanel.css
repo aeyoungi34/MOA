@@ -1,0 +1,199 @@
+/* 사이드 패널: 읽는 중인 곳이라 차분하게, 장식은 최소로 둔다. */
+
+/* 탭마다 글 길이가 달라 세로 스크롤 막대가 생겼다 사라지면 화면 폭이 바뀌어 머리말 버튼이 움직인다.
+   스크롤 막대 자리를 항상 비워 두어 폭을 고정한다. */
+html {
+  scrollbar-gutter: stable;
+}
+.panel {
+  max-width: var(--panel-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.panel__header .brand__name {
+  font-size: var(--fs-2xl);
+}
+
+.panel__brand {
+  min-width: 0;
+}
+
+/* 로고와 이름을 누르면 대시보드가 열린다. 버튼 모양은 지우고 글자처럼 보이게 한다. */
+.brand--button {
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.brand--button:hover .brand__name {
+  color: var(--accent-strong);
+}
+
+.brand--button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.tabs--full .tabs__tab {
+  flex: 1;
+}
+
+/* ── 요약 설정 탭 ── */
+.source-card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.source-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.source-card__label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+
+.run-status:empty {
+  display: none;
+}
+
+.progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent-strong);
+}
+
+/* 제목은 두 줄까지만 보이고 말줄임한다. 띄어쓰기 없는 긴 파일 이름도 칸 안에서 줄을 바꾼다. */
+.source-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: var(--fw-bold);
+}
+
+.source-card .btn {
+  flex-shrink: 0;
+}
+
+.source-card__offer {
+  margin-top: var(--space-1);
+}
+
+/* 형식 드롭다운: 화살표 자리를 남기고, 좁은 폭에서도 칸을 넘지 않게 한다. */
+.format-select {
+  min-width: 0;
+  cursor: pointer;
+  accent-color: var(--color-control);
+}
+
+/* ── 요약본 탭 ── */
+.draft-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.source-link {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.section-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.section-card__text {
+  white-space: pre-wrap;
+}
+
+.row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-3);
+}
+
+/* ── 내장 AI 사용 불가 ── */
+.unavailable__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.unavailable__cat {
+  width: 120px;
+  height: 120px;
+}
+
+.unavailable__title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+/* 파일 올리기 칸: 평소에는 선이 없고, 파일을 끌어 올 때만 배경색과 안쪽 선으로 놓을 곳을 알려 준다. */
+.file-card {
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.file-card--active {
+  background: var(--color-surface-soft);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-link);
+}
+
+.file-card__input {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-card {
+    transition: none;
+  }
+}
+
+/* 사이드 패널의 칸(카드, 입력칸, 확인 상자)은 선 없이 배경색으로만 구분한다. (대시보드는 그대로)
+   입력칸은 선 대신 포커스 링(box-shadow)으로 지금 쓰는 칸을 알려 준다. */
+.panel .card,
+.panel .field,
+.panel .confirm-box {
+  border: 0;
+}

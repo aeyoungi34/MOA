@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="pastel" data-mode="light" data-accent="cheese" data-font-size="normal" data-decor="on">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MOA</title>
+    <link rel="stylesheet" href="../shared/theme/tokens.css">
+    <link rel="stylesheet" href="../shared/theme/themes.css">
+    <link rel="stylesheet" href="../shared/components.css">
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body>
+    <div class="panel">
+      <header class="panel__header">
+        <h1 class="panel__brand">
+          <button type="button" class="brand brand--button" id="open-dashboard-brand" data-msg-aria-label="panel.brandOpenDashboard">
+            <img class="decor brand__logo" src="../../assets/characters/cat-face.svg" alt="" width="44" height="44">
+            <span class="brand__name" data-msg="brand.name"></span>
+          </button>
+        </h1>
+        <button type="button" class="btn" id="open-dashboard" data-msg="common.openDashboard"></button>
+      </header>
+      <p class="status-message" id="panel-status" role="status"></p>
+      <div id="panel-tabs"></div>
+      <main id="panel-content" class="panel__content" role="tabpanel"></main>
+    </div>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

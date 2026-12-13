@@ -1,0 +1,638 @@
+/* 대시보드: 돌아보는 곳이라 캐릭터와 색을 조금 더 쓴다. */
+.dashboard {
+  max-width: var(--dashboard-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-10) var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ── 상단 ── */
+.dashboard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.dashboard__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 1 520px;
+}
+
+.search {
+  flex: 1;
+}
+
+.search__input {
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-5);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--accent-strong);
+}
+
+.dashboard__tabs .tabs {
+  width: 100%;
+}
+
+/* ── 저장소 ── */
+.library {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.library__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-button:hover {
+  background: var(--color-surface-soft);
+}
+
+.category-button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--color-on-accent);
+  font-weight: var(--fw-bold);
+}
+
+.category-button__count {
+  font-size: var(--fs-sm);
+}
+
+.library__new {
+  flex: 1;
+}
+
+.category-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.category-entry > .row {
+  padding-inline: var(--space-4);
+}
+
+.category-entry > .hint {
+  padding-inline: var(--space-4);
+}
+
+.library__notice {
+  color: var(--color-text);
+  font-weight: var(--fw-bold);
+}
+
+.library__notice:empty {
+  display: none;
+}
+
+.library__collected {
+  font-weight: var(--fw-bold);
+}
+
+.library__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.library__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+/* 상자로 묶지 않고, 글 위의 얇은 선과 여백으로 하나씩 나눈다. */
+.item-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) 0;
+  border-top: var(--divider-width) solid var(--color-border);
+}
+
+.item-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.item-card__top > .item-card__head {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ── 케밥 메뉴(⋮) ── */
+.kebab {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.kebab__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kebab__button:hover,
+.kebab__button[aria-expanded='true'] {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.kebab__menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  padding: var(--space-1);
+  border: var(--divider-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.kebab__menu[hidden] {
+  display: none;
+}
+
+.kebab__item {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kebab__item:hover,
+.kebab__item:focus-visible {
+  background: var(--color-surface-soft);
+}
+
+/* [이동하기]: 펼치면 바로 아래에 카테고리 목록이 들여 써서 나온다. */
+.kebab__item--toggle::after {
+  content: '▾';
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.kebab__item--toggle[aria-expanded='true']::after {
+  content: '▴';
+}
+
+.kebab__group {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-2);
+  overflow-y: auto;
+  border-left: var(--divider-width) solid var(--color-border);
+}
+
+.kebab__group[hidden] {
+  display: none;
+}
+
+.kebab__item--sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 220px;
+}
+
+.kebab__sub-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kebab__check {
+  display: inline-block;
+  width: 1em;
+  flex-shrink: 0;
+  color: var(--accent-strong);
+  font-weight: var(--fw-bold);
+}
+
+.item-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* 카테고리 이름과 날짜는 색 없이 작은 글자로만 보여 준다. */
+.item-card__category,
+.item-card__date {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.item-card__title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.item-card__sections {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.item-card__section-label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.item-card__section-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.item-card--editing {
+  border-top-color: var(--accent-strong);
+}
+
+.item-card__note {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--tone-yellow-bg);
+  color: var(--tone-yellow-text);
+  font-size: var(--fs-sm);
+}
+
+.item-card__note-label {
+  margin-right: var(--space-3);
+  font-weight: var(--fw-bold);
+}
+
+.item-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ── 통계 ── */
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.stats__top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: var(--space-6);
+}
+
+.stats__bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.stat-card__title {
+  color: var(--color-text-muted);
+  font-size: var(--fs-md);
+}
+
+.stat-card__value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+
+.stat-card__number {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+
+.stat-card__unit {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.interest-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-lg);
+}
+
+.interest-card__cat {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+
+.interest-card__eyebrow {
+  font-size: var(--fs-sm);
+}
+
+.interest-card__body {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-chart__row {
+  display: grid;
+  grid-template-columns: 88px 1fr 32px;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bar-chart__track {
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+  overflow: hidden;
+}
+
+.bar-chart__fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--bar-ratio, 0) * 100%);
+  border-radius: var(--radius-pill);
+}
+
+.bar-chart__fill--yellow { background: var(--bar-yellow); }
+.bar-chart__fill--lilac { background: var(--bar-lilac); }
+.bar-chart__fill--green { background: var(--bar-green); }
+.bar-chart__fill--pink { background: var(--bar-pink); }
+.bar-chart__fill--blue { background: var(--bar-blue); }
+
+.bar-chart__value {
+  text-align: right;
+  font-weight: var(--fw-bold);
+}
+
+.frequent__row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.frequent__label {
+  padding-top: var(--space-2);
+  font-size: var(--fs-md);
+}
+
+.chip--count {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-md);
+}
+
+.chip__count {
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+}
+
+/* ── 설정 ── */
+.settings {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.settings-field__label {
+  font-size: var(--fs-md);
+}
+
+.theme-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.theme-option:has(input:checked) {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.theme-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.theme-option__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--fw-bold);
+}
+
+.theme-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-control);
+}
+
+.theme-option input:focus-visible {
+  outline: none;
+}
+
+/* 미리보기는 data-theme이 따로 붙어 있어 그 테마의 변수로 그려진다. */
+.theme-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.theme-preview__line {
+  display: block;
+  width: 80%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.theme-preview__line--title {
+  width: 50%;
+  background: var(--color-text);
+}
+
+.theme-preview__line--short {
+  width: 60%;
+}
+
+.theme-preview__line--accent {
+  width: 40%;
+  margin-top: var(--space-3);
+  background: var(--accent);
+}
+
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.accent-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.accent-option__dot {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.accent-option:has(input:checked) .accent-option__dot {
+  border-color: var(--color-text);
+}
+
+.accent-option:has(input:checked) .accent-option__name {
+  font-weight: var(--fw-bold);
+}
+
+.accent-option:has(input:focus-visible) .accent-option__dot {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.accent-option__name {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.check__label {
+  font-weight: var(--fw-bold);
+}
+
+/* ── 좁은 창 ── */
+@media (max-width: 960px) {
+  .dashboard {
+    padding-inline: var(--space-5);
+  }
+
+  .dashboard__header {
+    flex-wrap: wrap;
+  }
+
+  .library,
+  .stats__top,
+  .stats__bottom,
+  .settings {
+    grid-template-columns: 1fr;
+  }
+}

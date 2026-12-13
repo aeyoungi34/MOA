@@ -1,0 +1,461 @@
+/*
+ * 사이드 패널과 대시보드가 함께 쓰는 기본 스타일과 부품.
+ * 색, 글꼴, 모서리, 여백은 변수만 쓴다. (값은 theme/ 폴더)
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  /* 한국어가 낱말 중간에서 줄바꿈되지 않게 하고, 긴 주소처럼 끊을 곳이 없는 글만 넘칠 때 끊는다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--color-link);
+  font-weight: var(--fw-bold);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* 화면 읽기 프로그램을 위해 코드로만 포커스를 옮기는 제목에는 테두리를 그리지 않는다. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+mark {
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  border-radius: var(--space-1);
+  padding: 0 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 장식을 끄거나 깔끔형이면 캐릭터를 숨긴다. 기능은 그대로다. */
+[data-decor='off'] .decor,
+[data-theme='clean'] .decor {
+  display: none;
+}
+
+/* ── 배치 ── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.stack--tight {
+  gap: var(--space-3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.row--wrap {
+  flex-wrap: wrap;
+}
+
+.row--center {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.card-title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+/* ── 브랜드 ── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.brand__logo {
+  width: var(--logo-size);
+  height: var(--logo-size);
+  flex-shrink: 0;
+}
+
+.brand__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.brand__name {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-heavy);
+  letter-spacing: 0.04em;
+  line-height: var(--lh-tight);
+}
+
+.brand__sub {
+  color: var(--color-text-muted);
+  font-size: var(--fs-md);
+}
+
+/* ── 버튼 ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn:hover {
+  border-color: var(--accent-strong);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--color-on-accent);
+}
+
+.btn--primary:hover {
+  border-color: var(--accent-strong);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--large {
+  min-height: 56px;
+  font-size: var(--fs-lg);
+}
+
+.btn--small {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--fs-sm);
+}
+
+/* ── 탭 ── */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+}
+
+.tabs__tab {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--color-on-accent);
+}
+
+/* ── 라디오 버튼 묶음 ── */
+.segmented {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+}
+
+.segmented__option {
+  flex: 1;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented__option:has(input:checked) {
+  background: var(--accent);
+  color: var(--color-on-accent);
+}
+
+.segmented__option:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── 칩 ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+}
+
+.chip--yellow { background: var(--tone-yellow-bg); color: var(--tone-yellow-text); }
+.chip--lilac { background: var(--tone-lilac-bg); color: var(--tone-lilac-text); }
+.chip--green { background: var(--tone-green-bg); color: var(--tone-green-text); }
+.chip--pink { background: var(--tone-pink-bg); color: var(--tone-pink-text); }
+.chip--blue { background: var(--tone-blue-bg); color: var(--tone-blue-text); }
+
+/* 키워드: 상자와 색 없이 "#키워드" 글자로만 보여 준다. */
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ── 카드와 알림 상자 ── */
+.card {
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-sm);
+}
+
+.notice--lilac { background: var(--tone-lilac-bg); color: var(--tone-lilac-text); }
+.notice--yellow { background: var(--tone-yellow-bg); color: var(--tone-yellow-text); }
+.notice--pink { background: var(--tone-pink-bg); color: var(--tone-pink-text); }
+
+.notice__cat {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+/* ── 입력 ── */
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  line-height: var(--lh-body);
+}
+
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+textarea.field {
+  resize: vertical;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: var(--fw-bold);
+}
+
+.field-label__hint {
+  color: var(--color-text-muted);
+  font-weight: var(--fw-regular);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-control);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.hint--warning {
+  color: var(--tone-pink-text);
+}
+
+.status-message {
+  color: var(--tone-pink-text);
+  font-size: var(--fs-sm);
+}
+
+.status-message:empty {
+  display: none;
+}
+
+/* ── 빈 화면 ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-5);
+  text-align: center;
+}
+
+.empty-state__cat {
+  width: 96px;
+  height: 96px;
+}
+
+.empty-state__title {
+  font-size: var(--fs-xl);
+}
+
+.empty-state__body {
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── 되돌릴 수 없는 동작 (삭제, 버리기) ── */
+.btn--danger {
+  background: var(--tone-pink-bg);
+  border-color: var(--tone-pink-text);
+  color: var(--tone-pink-text);
+}
+
+.btn--danger:hover {
+  border-color: var(--tone-pink-text);
+}
+
+.confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--tone-pink-text);
+  border-radius: var(--radius-md);
+  background: var(--tone-pink-bg);
+}
+
+.confirm-box__message {
+  color: var(--tone-pink-text);
+  font-weight: var(--fw-bold);
+}
+
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
