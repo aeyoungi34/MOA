@@ -18,7 +18,15 @@
             <span class="brand__name" data-msg="brand.name"></span>
           </button>
         </h1>
-        <button type="button" class="btn" id="open-dashboard" data-msg="common.openDashboard"></button>
+        <!-- 네모 네 개(격자) 아이콘: 대시보드 열기. 설정은 대시보드 안에 있어서 사이드 패널에는 두지 않는다. -->
+        <button type="button" class="icon-button" id="open-dashboard" data-msg-aria-label="panel.openDashboardLabel" data-msg-title="panel.openDashboardLabel">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect>
+          </svg>
+        </button>
       </header>
       <p class="status-message" id="panel-status" role="status"></p>
       <div id="panel-tabs"></div>

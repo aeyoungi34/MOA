@@ -16,6 +16,25 @@
   gap: var(--space-6);
 }
 
+.dashboard__brand {
+  min-width: 0;
+}
+
+.dashboard__brand h1 {
+  margin: 0;
+}
+
+/* 소개 한 줄은 예전처럼 로고 오른쪽, 제목 바로 아래에 둔다. */
+.dashboard__tagline {
+  margin-left: calc(var(--logo-size) + var(--space-3));
+}
+
+/* 장식을 끄거나 깔끔형이면 로고가 숨겨지므로 들여쓰지 않는다. */
+[data-decor='off'] .dashboard__tagline,
+[data-theme='clean'] .dashboard__tagline {
+  margin-left: 0;
+}
+
 .dashboard__tools {
   display: flex;
   align-items: center;
@@ -237,28 +256,58 @@
   background: var(--color-surface-soft);
 }
 
-/* [이동하기]: 펼치면 바로 아래에 카테고리 목록이 들여 써서 나온다. */
-.kebab__item--toggle::after {
-  content: '▾';
-  margin-left: var(--space-2);
-  color: var(--color-text-muted);
-}
-
-.kebab__item--toggle[aria-expanded='true']::after {
-  content: '▴';
-}
-
-.kebab__group {
+/* [이동하기] [내보내기]: 누르면 메뉴 옆에 목록이 따로 뜬다. (오른쪽에 자리가 없으면 왼쪽) */
+.kebab__branch {
+  position: relative;
   display: flex;
   flex-direction: column;
-  max-height: 240px;
-  margin: 0 0 var(--space-1);
-  padding-left: var(--space-2);
-  overflow-y: auto;
-  border-left: var(--divider-width) solid var(--color-border);
 }
 
-.kebab__group[hidden] {
+.kebab__item--toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.kebab__item--toggle::after {
+  content: '›';
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+}
+
+/* 목록이 왼쪽에 열렸으면 화살표도 왼쪽을 가리킨다. */
+.kebab__branch:has(.kebab__submenu--left) > .kebab__item--toggle::after {
+  content: '‹';
+}
+
+.kebab__item--toggle[aria-expanded='true'] {
+  background: var(--color-surface-soft);
+}
+
+.kebab__submenu {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: calc(100% + var(--space-2));
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  max-height: 240px;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: var(--divider-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.kebab__submenu--left {
+  right: calc(100% + var(--space-2));
+  left: auto;
+}
+
+.kebab__submenu[hidden] {
   display: none;
 }
 
@@ -325,11 +374,12 @@
   border-top-color: var(--accent-strong);
 }
 
+/* 내 생각: 포인트 색을 연하게 섞은 바탕이라 설정에서 색을 바꾸면 함께 바뀐다. */
 .item-card__note {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--tone-yellow-bg);
-  color: var(--tone-yellow-text);
+  background: var(--accent-soft);
+  color: var(--color-text);
   font-size: var(--fs-sm);
 }
 
@@ -476,149 +526,6 @@
   opacity: 0.85;
 }
 
-/* ── 설정 ── */
-.settings {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.settings-field {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.settings-field__label {
-  font-size: var(--fs-md);
-}
-
-.theme-picker {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  width: 100%;
-}
-
-.theme-option {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  cursor: pointer;
-}
-
-.theme-option:has(input:checked) {
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
-}
-
-.theme-option:has(input:focus-visible) {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.theme-option__name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--fw-bold);
-}
-
-.theme-option input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--color-control);
-}
-
-.theme-option input:focus-visible {
-  outline: none;
-}
-
-/* 미리보기는 data-theme이 따로 붙어 있어 그 테마의 변수로 그려진다. */
-.theme-preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-.theme-preview__line {
-  display: block;
-  width: 80%;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-}
-
-.theme-preview__line--title {
-  width: 50%;
-  background: var(--color-text);
-}
-
-.theme-preview__line--short {
-  width: 60%;
-}
-
-.theme-preview__line--accent {
-  width: 40%;
-  margin-top: var(--space-3);
-  background: var(--accent);
-}
-
-.accent-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.accent-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  cursor: pointer;
-}
-
-.accent-option__dot {
-  width: 36px;
-  height: 36px;
-  border: 3px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.accent-option:has(input:checked) .accent-option__dot {
-  border-color: var(--color-text);
-}
-
-.accent-option:has(input:checked) .accent-option__name {
-  font-weight: var(--fw-bold);
-}
-
-.accent-option:has(input:focus-visible) .accent-option__dot {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.accent-option__name {
-  font-size: var(--fs-xs);
-  color: var(--color-text-muted);
-}
-
-.check__label {
-  font-weight: var(--fw-bold);
-}
-
 /* ── 좁은 창 ── */
 @media (max-width: 960px) {
   .dashboard {
@@ -631,8 +538,7 @@
 
   .library,
   .stats__top,
-  .stats__bottom,
-  .settings {
+  .stats__bottom {
     grid-template-columns: 1fr;
   }
 }

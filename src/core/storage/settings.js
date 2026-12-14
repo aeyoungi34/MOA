@@ -5,6 +5,7 @@
  */
 import { SETTINGS_SCHEMA_VERSION, STORAGE_KEYS } from '../../shared/constants.js';
 import { findFormat } from '../../shared/formats.js';
+import { sanitizeAppearance } from '../../shared/theme/theme.js';
 
 /**
  * @typedef {Object} GeminiSettings
@@ -51,6 +52,40 @@ export async function saveGeminiSettings(changes) {
     [STORAGE_KEYS.SETTINGS_VERSION]: SETTINGS_SCHEMA_VERSION,
   });
   return next;
+}
+
+/**
+ * 저장한 화면 설정. 없거나 모양이 틀리면 기본값을 쓴다.
+ * @returns {Promise<import('../../shared/theme/theme.js').Appearance>}
+ */
+export async function loadAppearance() {
+  const stored = await chrome.storage.local.get(STORAGE_KEYS.APPEARANCE);
+  return sanitizeAppearance(stored[STORAGE_KEYS.APPEARANCE]);
+}
+
+/**
+ * @param {import('../../shared/theme/theme.js').Appearance} appearance
+ * @returns {Promise<void>}
+ */
+export async function saveAppearance(appearance) {
+  await chrome.storage.local.set({
+    [STORAGE_KEYS.APPEARANCE]: sanitizeAppearance(appearance),
+    [STORAGE_KEYS.SETTINGS_VERSION]: SETTINGS_SCHEMA_VERSION,
+  });
+}
+
+/**
+ * 다른 화면(대시보드)에서 화면 설정을 바꾸면 알려 준다. 열려 있는 사이드 패널이 바로 따라 바뀌게 한다.
+ * @param {(appearance: import('../../shared/theme/theme.js').Appearance) => void} onChange
+ * @returns {() => void} 감시를 멈추는 함수
+ */
+export function watchAppearance(onChange) {
+  const listener = (changes, areaName) => {
+    if (areaName !== 'local' || !changes[STORAGE_KEYS.APPEARANCE]) return;
+    onChange(sanitizeAppearance(changes[STORAGE_KEYS.APPEARANCE].newValue));
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
 }
 
 /**

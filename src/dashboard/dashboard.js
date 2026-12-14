@@ -10,6 +10,8 @@ import { renderLibrary } from './views/library.js';
 import { renderStats } from './views/stats.js';
 import { renderSettings, syncThemePreviews } from './views/settings.js';
 import { geminiActions } from './gemini-settings.js';
+import { loadAppearance, saveAppearance, watchAppearance } from '../core/storage/settings.js';
+import { logFailure } from '../shared/debug-log.js';
 
 const M = MESSAGES.dashboard;
 
@@ -18,17 +20,19 @@ const state = {
   query: '',
   /** @type {{ status: 'loading' } | { status: 'error' } | { status: 'ready', items: Object[], categories: Object[], skipped: number }} */
   data: { status: 'loading' },
-  // 설정 저장은 저장소 연결 단계에서 붙인다. 지금은 이 탭에서만 바로 적용된다.
+  // 바꾸면 바로 저장해서 사이드 패널과 다른 대시보드 탭도 같은 화면 설정을 쓴다.
   appearance: sanitizeAppearance(DEFAULT_APPEARANCE),
 };
 
 const elements = {
   tagline: document.getElementById('brand-tagline'),
+  brand: document.getElementById('go-library'),
   tools: document.getElementById('header-tools'),
   searchForm: document.getElementById('search-form'),
   searchInput: document.getElementById('search-input'),
   openSettings: document.getElementById('open-settings'),
-  back: document.getElementById('back-to-dashboard'),
+  root: document.getElementById('dashboard'),
+  crumb: document.getElementById('settings-crumb'),
   tabs: document.getElementById('dashboard-tabs'),
   content: document.getElementById('dashboard-content'),
 };
@@ -81,6 +85,18 @@ function goTo(view) {
 
 function handleAppearanceChange(partial) {
   state.appearance = applyAppearance({ ...state.appearance, ...partial });
+  saveAppearance(state.appearance).catch((error) => {
+    logFailure('화면 설정 저장 실패 · 이 탭에만 적용돼요', { 오류: error?.message });
+  });
+}
+
+/** 저장된 화면 설정을 읽어 적용한다. 실패하면 기본 화면을 그대로 쓴다. */
+async function loadSavedAppearance() {
+  try {
+    state.appearance = applyAppearance(await loadAppearance());
+  } catch (error) {
+    logFailure('화면 설정 불러오기 실패 · 기본 화면으로 보여요', { 오류: error?.message });
+  }
 }
 
 function renderContent() {
@@ -111,8 +127,11 @@ function render() {
   const isSettings = state.view === DASHBOARD_VIEWS.SETTINGS;
   elements.tools.hidden = isSettings;
   elements.tabs.hidden = isSettings;
-  elements.back.hidden = !isSettings;
-  elements.tagline.textContent = isSettings ? M.settingsSubtitle : MESSAGES.brand.tagline;
+  // 설정에서는 "MOA / 설정"만 보여 준다. 저장소로 돌아갈 때는 로고를 누른다.
+  elements.root.classList.toggle('dashboard--settings', isSettings);
+  elements.crumb.hidden = !isSettings;
+  elements.tagline.hidden = isSettings;
+  elements.tagline.textContent = MESSAGES.brand.tagline;
   if (!isSettings) tabs.setActive(state.view);
   renderContent();
 }
@@ -135,7 +154,7 @@ async function init() {
   elements.searchInput.addEventListener('input', handleSearchInput);
   elements.searchForm.addEventListener('submit', (event) => event.preventDefault());
   elements.openSettings.addEventListener('click', () => goTo(DASHBOARD_VIEWS.SETTINGS));
-  elements.back.addEventListener('click', () => goTo(DASHBOARD_VIEWS.LIBRARY));
+  elements.brand.addEventListener('click', () => goTo(DASHBOARD_VIEWS.LIBRARY));
   window.addEventListener('popstate', () => {
     state.view = readViewFromHash();
     render();
@@ -144,6 +163,14 @@ async function init() {
     state.appearance = applyAppearance(state.appearance);
     syncThemePreviews(document);
   });
+  // 다른 대시보드 탭에서 바꾼 설정도 따른다. 설정 화면이면 고른 표시를 맞추려고 다시 그린다.
+  // 이 탭에서 저장한 변화도 알려 오므로, 값이 실제로 다를 때만 다시 그린다. (누르던 버튼의 포커스를 지키기 위해)
+  watchAppearance((appearance) => {
+    if (JSON.stringify(appearance) === JSON.stringify(state.appearance)) return;
+    state.appearance = applyAppearance(appearance);
+    if (state.view === DASHBOARD_VIEWS.SETTINGS) renderContent();
+  });
+  await loadSavedAppearance();
 
   render();
   // 사이드 패널에서 저장하거나 다른 대시보드 탭에서 고치면 다시 읽는다.

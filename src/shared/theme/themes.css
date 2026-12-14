@@ -5,38 +5,44 @@
  * 모든 조합은 본문 글자 대비 4.5:1 이상을 기준으로 골랐다.
  */
 
+/*
+ * 배경, 연한 칸, 선, 링크는 고른 포인트 색(--accent)을 바탕색에 섞어 만든다.
+ * 그래서 포인트 색을 바꾸면 버튼 몇 개가 아니라 화면 전체의 분위기가 그 색으로 바뀐다.
+ * 섞는 비율은 모든 포인트 색에서 본문·흐린 글자·링크 대비가 4.5:1 이상이 되도록 계산해 골랐다.
+ */
+
 /* ── 파스텔 감성형 ── */
 [data-theme='pastel'][data-mode='light'] {
-  --color-bg: #fff7ee;
+  --color-bg: color-mix(in srgb, var(--accent) 10%, #fffdfa);
   --color-surface: #ffffff;
-  --color-surface-soft: #ffeedb;
-  --color-border: #f1e1cc;
+  --color-surface-soft: color-mix(in srgb, var(--accent) 24%, #ffffff);
+  --color-border: color-mix(in srgb, var(--accent) 32%, #efe9e2);
   --color-text: #3b2f3a;
   --color-text-muted: #6f6170;
-  --color-control: #6a4cc2;
-  --color-link: #6a4cc2;
-  --color-shadow: rgba(214, 190, 160, 0.25);
-  --focus-ring: rgba(106, 76, 194, 0.35);
+  --color-control: color-mix(in srgb, var(--accent-strong) 52%, #2a2230);
+  --color-link: color-mix(in srgb, var(--accent-strong) 52%, #2a2230);
+  --color-shadow: color-mix(in srgb, var(--accent-strong) 18%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent-strong) 45%, transparent);
   --mark-bg: #ffe08a;
   --mark-text: #3b2f3a;
 }
 
 [data-theme='pastel'][data-mode='dark'] {
-  --color-bg: #231d25;
-  --color-surface: #2e2631;
-  --color-surface-soft: #3a3040;
-  --color-border: #4a3f50;
+  --color-bg: color-mix(in srgb, var(--accent) 8%, #1f1a21);
+  --color-surface: color-mix(in srgb, var(--accent) 10%, #29232c);
+  --color-surface-soft: color-mix(in srgb, var(--accent) 18%, #322b36);
+  --color-border: color-mix(in srgb, var(--accent) 28%, #3e3544);
   --color-text: #f6eef3;
   --color-text-muted: #c8bac6;
-  --color-control: #c4b0ff;
-  --color-link: #c9b6ff;
+  --color-control: color-mix(in srgb, var(--accent) 80%, #ffffff);
+  --color-link: color-mix(in srgb, var(--accent) 80%, #ffffff);
   --color-shadow: rgba(0, 0, 0, 0.3);
-  --focus-ring: rgba(196, 176, 255, 0.45);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --mark-bg: #8a6a1e;
   --mark-text: #fff6dc;
 }
 
-/* ── 깔끔형 ── */
+/* ── 깔끔형: 섞는 비율을 낮춰 차분하게 둔다. ── */
 [data-theme='clean'] {
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -46,31 +52,31 @@
 }
 
 [data-theme='clean'][data-mode='light'] {
-  --color-bg: #f6f7f9;
+  --color-bg: color-mix(in srgb, var(--accent) 6%, #f7f8fa);
   --color-surface: #ffffff;
-  --color-surface-soft: #eceef2;
-  --color-border: #dde1e7;
+  --color-surface-soft: color-mix(in srgb, var(--accent) 14%, #ffffff);
+  --color-border: color-mix(in srgb, var(--accent) 18%, #e3e6eb);
   --color-text: #1e2329;
   --color-text-muted: #555e69;
-  --color-control: #3e63dd;
-  --color-link: #2f55c8;
-  --color-shadow: rgba(20, 30, 50, 0.06);
-  --focus-ring: rgba(62, 99, 221, 0.35);
+  --color-control: color-mix(in srgb, var(--accent-strong) 48%, #1a1f2b);
+  --color-link: color-mix(in srgb, var(--accent-strong) 48%, #1a1f2b);
+  --color-shadow: color-mix(in srgb, var(--accent-strong) 10%, transparent);
+  --focus-ring: color-mix(in srgb, var(--accent-strong) 45%, transparent);
   --mark-bg: #ffe58f;
   --mark-text: #1e2329;
 }
 
 [data-theme='clean'][data-mode='dark'] {
-  --color-bg: #16181c;
-  --color-surface: #1f2227;
-  --color-surface-soft: #2a2e35;
-  --color-border: #383d46;
+  --color-bg: color-mix(in srgb, var(--accent) 5%, #15171b);
+  --color-surface: color-mix(in srgb, var(--accent) 7%, #1e2126);
+  --color-surface-soft: color-mix(in srgb, var(--accent) 14%, #282c33);
+  --color-border: color-mix(in srgb, var(--accent) 22%, #353a42);
   --color-text: #eceef1;
   --color-text-muted: #a9b0ba;
-  --color-control: #8fa9ff;
-  --color-link: #9db4ff;
+  --color-control: color-mix(in srgb, var(--accent) 80%, #ffffff);
+  --color-link: color-mix(in srgb, var(--accent) 80%, #ffffff);
   --color-shadow: rgba(0, 0, 0, 0.3);
-  --focus-ring: rgba(143, 169, 255, 0.45);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
   --mark-bg: #7a6418;
   --mark-text: #fff7d6;
 }

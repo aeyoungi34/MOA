@@ -8,19 +8,28 @@
     <link rel="stylesheet" href="../shared/theme/themes.css">
     <link rel="stylesheet" href="../shared/components.css">
     <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="settings.css">
   </head>
   <body>
-    <div class="dashboard">
+    <div class="dashboard" id="dashboard">
       <header class="dashboard__header">
-        <div class="brand">
-          <img class="decor brand__logo" src="../../assets/characters/cat-face.svg" alt="" width="44" height="44">
-          <div>
-            <h1 class="brand__line">
-              <span class="brand__name" data-msg="brand.name"></span>
-              <span class="brand__sub" data-msg="brand.sub"></span>
-            </h1>
-            <p class="hint" id="brand-tagline"></p>
-          </div>
+        <!-- 로고와 제목을 누르면 저장소 화면으로 간다. -->
+        <div class="dashboard__brand">
+          <h1 class="dashboard__title">
+            <button type="button" class="brand brand--button" id="go-library" data-msg-aria-label="dashboard.brandGoLibrary">
+              <img class="decor brand__logo" src="../../assets/characters/cat-face.svg" alt="" width="44" height="44">
+              <span class="brand__line">
+                <span class="brand__name" data-msg="brand.name"></span>
+                <span class="brand__sub" data-msg="brand.sub"></span>
+              </span>
+            </button>
+            <!-- 설정 화면에서만 "MOA / 설정"으로 지금 위치를 보여 준다. -->
+            <span class="dashboard__crumb" id="settings-crumb" hidden>
+              <span class="dashboard__crumb-slash" aria-hidden="true">/</span>
+              <span data-msg="dashboard.settings.crumb"></span>
+            </span>
+          </h1>
+          <p class="hint dashboard__tagline" id="brand-tagline"></p>
         </div>
 
         <div class="dashboard__tools" id="header-tools">
@@ -40,7 +49,6 @@
           </button>
         </div>
 
-        <button type="button" class="btn" id="back-to-dashboard" data-msg="common.backToDashboard" hidden></button>
       </header>
 
       <div class="dashboard__tabs" id="dashboard-tabs"></div>

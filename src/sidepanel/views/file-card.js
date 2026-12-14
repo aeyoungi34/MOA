@@ -1,11 +1,12 @@
 /**
- * 파일 올리기 칸: 파일을 끌어놓거나 [파일 고르기]로 고르면 바로 읽고 요약한다.
- * 파일 이름과 한 줄(글자 수 또는 읽지 못한 이유)만 보여 준다. 넣는 글은 모두 textContent로 넣는다.
+ * 파일 올리기 칸(점선): 파일을 끌어놓거나 [파일 고르기]로 고르면 바로 읽고 요약한다.
+ * 파일을 올린 뒤에는 파일 이름과 한 줄(글자 수 또는 읽지 못한 이유)만 보여 준다. 넣는 글은 모두 textContent로 넣는다.
  */
 import { SUPPORTED_FILE_TYPES } from '../../shared/constants.js';
 import { MESSAGES } from '../../shared/messages.js';
 import { formatNumber } from '../../shared/utils.js';
 import { createElement } from '../../shared/components.js';
+import { createIcon } from './icons.js';
 
 const M = MESSAGES.panel.setup.file;
 
@@ -46,6 +47,7 @@ function renderName(name) {
 }
 
 /**
+ * 파일을 올린 뒤의 이름과 한 줄. 아직 올리지 않았으면 빈 목록.
  * @param {FileState} fileState
  * @returns {HTMLElement[]}
  */
@@ -55,7 +57,7 @@ function renderFileLines(fileState) {
   if (fileState.status === 'error') {
     return [renderName(fileState.fileName), renderLine(M.errors[fileState.error] ?? M.errors['read-failed'], true)];
   }
-  return [renderLine(M.dropHint)];
+  return [];
 }
 
 /**
@@ -89,10 +91,16 @@ export function createFileCard({ fileState, onFile }) {
     if (!busy) input.click();
   };
 
-  const pickButton = createElement('button', { className: 'btn btn--small', attrs: { type: 'button' } });
+  const pickButton = createElement('button', { className: 'link-button', attrs: { type: 'button' } });
   pickButton.addEventListener('click', openPicker);
-  const body = createElement('div', { className: 'source-card__body', attrs: { 'aria-live': 'polite' } });
-  const element = createElement('section', { className: 'source-card file-card', attrs: { 'aria-label': M.title } }, [body, pickButton, input]);
+  // [파일 고르기] 버튼은 다시 그리지 않고 그대로 둔다. (누른 뒤에도 키보드 포커스가 남도록)
+  const lines = createElement('div', { className: 'file-card__lines', attrs: { 'aria-live': 'polite' } });
+  const hintLead = createElement('span', { className: 'file-card__lead' }, [createIcon('upload', 18), M.dropHint, ' ']);
+  const element = createElement('section', { className: 'file-card', attrs: { 'aria-label': M.title } }, [
+    lines,
+    createElement('p', { className: 'file-card__hint' }, [hintLead, pickButton]),
+    input,
+  ]);
 
   // 파일을 끌어 올 때만 강조한다. 자식 요소를 지날 때 생기는 dragleave는 카드 밖으로 나갔는지로 거른다.
   const hasFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes('Files');
@@ -123,8 +131,10 @@ export function createFileCard({ fileState, onFile }) {
     element.setAttribute('aria-busy', String(state.status === 'reading'));
     pickButton.textContent = state.status === 'empty' ? M.pick : M.pickAnother;
     pickButton.disabled = busy;
-    body.replaceChildren(
-      createElement('p', { className: 'source-card__label', text: M.title }),
+    // 비어 있으면 "↑ 끌어놓거나 [파일 고르기]" 한 줄, 올린 뒤에는 이름·한 줄 아래에 [다른 파일 고르기].
+    hintLead.hidden = state.status !== 'empty';
+    lines.hidden = state.status === 'empty' && !rejectedWhileBusy;
+    lines.replaceChildren(
       ...renderFileLines(state),
       ...(rejectedWhileBusy ? [renderLine(M.busy, true)] : []),
     );

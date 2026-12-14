@@ -12,9 +12,22 @@ import { checkFileSource, readFileSource } from './file-source.js';
  * @param {() => boolean} options.isBusy 요약 중인지
  * @param {() => void} options.refreshSetup
  * @param {(request: import('./summary-flow.js').SummaryRequest) => void} options.summarize
- * @returns {{ handleFile: (file: File) => Promise<void> }}
+ * @returns {{ handleFile: (file: File) => Promise<void>, summarizeFile: () => void }}
  */
 export function createFileHandlers({ state, isBusy, refreshSetup, summarize }) {
+  /** 읽어 둔 파일을 지금 고른 형식으로 요약한다. (올리자마자, 또는 [요약하기]를 다시 눌렀을 때) */
+  function summarizeFile() {
+    if (state.fileState.status !== 'ready' || isBusy()) return;
+    const source = state.fileState.value;
+    summarize({
+      sourceMode: SOURCE_MODES.FILE,
+      check: checkFileSource(source),
+      title: source.fileName,
+      url: '',
+      fileName: source.fileName,
+    });
+  }
+
   /** @param {File} file */
   async function handleFile(file) {
     // 읽거나 요약하는 동안 올라온 파일은 받지 않는다. (같은 파일이 두 번 와도 요약은 한 번)
@@ -29,18 +42,10 @@ export function createFileHandlers({ state, isBusy, refreshSetup, summarize }) {
       ? { status: 'ready', value: result.value }
       : { status: 'error', error: result.error, fileName: file.name };
     refreshSetup();
-    if (!result.ok) return;
-    const source = result.value;
-    summarize({
-      sourceMode: SOURCE_MODES.FILE,
-      check: checkFileSource(source),
-      title: source.fileName,
-      url: '',
-      fileName: source.fileName,
-    });
+    if (result.ok) summarizeFile();
   }
 
-  return { handleFile };
+  return { handleFile, summarizeFile };
 }
 
 /**

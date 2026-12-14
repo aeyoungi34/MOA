@@ -54,6 +54,12 @@ export const SOURCE_MODES = Object.freeze({
   FILE: 'file',
 });
 
+/** 사이드 패널에서 고르는 요약 대상. (페이지를 고르면 드래그한 글이 있을 때 그 글을 요약한다) */
+export const SOURCE_CHOICES = Object.freeze({
+  PAGE: 'page',
+  FILE: 'file',
+});
+
 /**
  * 사용자가 허용하면 아이콘을 다시 누르지 않아도 모든 사이트를 읽을 수 있게 하는 선택 권한.
  * 기본은 activeTab(아이콘을 누른 페이지만, 다른 페이지로 이동하면 권한이 사라짐)이다.
@@ -126,6 +132,8 @@ export const STORAGE_KEYS = Object.freeze({
   SETTINGS_VERSION: 'moa.settingsVersion',
   GEMINI: 'moa.gemini',
   LAST_FORMAT: 'moa.lastFormat',
+  // 화면 설정(테마, 밝기, 포인트 색, 글자 크기, 장식). 사이드 패널과 대시보드가 같이 읽는다.
+  APPEARANCE: 'moa.appearance',
   // chrome.storage.session에 둔다. (메모리에만 있고 브라우저를 닫으면 사라진다)
   PENDING_SELECTION: 'moa.pendingSelection',
   // 저장한 요약·카테고리가 바뀌었다는 신호. 열려 있는 다른 화면이 보고 다시 읽는다.
@@ -178,3 +186,24 @@ export const DEFAULT_APPEARANCE = Object.freeze({
 
 /** 칩과 그래프에 돌아가며 쓰는 색 이름. 실제 색 값은 themes.css에 있다. */
 export const TONES = Object.freeze(['yellow', 'lilac', 'green', 'pink', 'blue']);
+
+/**
+ * 저장한 요약 한 개를 내려받는 파일 형식. 메뉴에는 이 순서대로 나온다. (이름은 messages.js)
+ * id는 파일 확장자와 같다.
+ */
+export const EXPORT_FORMATS = Object.freeze(['hwpx', 'md', 'txt', 'docx']);
+
+export const EXPORT_MIME_TYPES = Object.freeze({
+  hwpx: 'application/hwp+zip',
+  md: 'text/markdown;charset=utf-8',
+  txt: 'text/plain;charset=utf-8',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+});
+
+export const EXPORT_FILE_NAME = Object.freeze({
+  MAX_LENGTH: 80,
+  FALLBACK: 'MOA 요약',
+});
+
+// 내려받기를 시작한 뒤 임시 주소(blob URL)를 지울 때까지 기다리는 시간. 바로 지우면 내려받기가 취소될 수 있다.
+export const DOWNLOAD_URL_REVOKE_DELAY_MS = 10000;

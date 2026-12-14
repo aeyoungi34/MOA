@@ -1,6 +1,7 @@
 import { SAVE_LIMITS } from '../../shared/constants.js';
 import { MESSAGES } from '../../shared/messages.js';
 import { createElement, createNameForm } from '../../shared/components.js';
+import { createSelectMenu } from '../../shared/select-menu.js';
 
 const M = MESSAGES.panel.result;
 
@@ -19,19 +20,21 @@ const M = MESSAGES.panel.result;
  */
 export function createCategoryField({ draft, categories, onCreateCategory }) {
   let currentCategories = categories;
-  const select = createElement('select', { className: 'field', attrs: { id: 'draft-category' } });
-  select.addEventListener('change', () => {
-    draft.categoryId = select.value;
+  const select = createSelectMenu({
+    id: 'draft-category',
+    labelId: 'draft-category-label',
+    options: [],
+    value: draft.categoryId,
+    onChange: (value) => {
+      draft.categoryId = value;
+    },
   });
 
   function fillOptions() {
-    select.replaceChildren(
-      ...currentCategories.map((category) => createElement('option', { text: category.name, attrs: { value: category.id } })),
-    );
     // 고른 카테고리가 지워졌으면 첫 항목이 아니라 "미분류"(맨 뒤)로 돌린다.
     const exists = currentCategories.some((category) => category.id === draft.categoryId);
     if (!exists) draft.categoryId = currentCategories.find((category) => category.isDefault)?.id ?? draft.categoryId;
-    select.value = draft.categoryId;
+    select.setOptions(currentCategories.map((category) => ({ value: category.id, label: category.name })), draft.categoryId);
   }
 
   const newButton = createElement('button', {
@@ -39,7 +42,7 @@ export function createCategoryField({ draft, categories, onCreateCategory }) {
     text: M.newCategory,
     attrs: { type: 'button', 'aria-label': M.newCategoryLabel },
   });
-  const pickRow = createElement('div', { className: 'row' }, [select, newButton]);
+  const pickRow = createElement('div', { className: 'row' }, [select.element, newButton]);
   const notice = createElement('p', { className: 'hint', attrs: { role: 'status' } });
   const body = createElement('div', {}, [pickRow]);
 
@@ -84,7 +87,7 @@ export function createCategoryField({ draft, categories, onCreateCategory }) {
   fillOptions();
 
   const element = createElement('div', {}, [
-    createElement('label', { className: 'field-label', text: M.category, attrs: { for: 'draft-category' } }),
+    createElement('label', { className: 'field-label', text: M.category, attrs: { id: 'draft-category-label', for: 'draft-category' } }),
     body,
     notice,
   ]);

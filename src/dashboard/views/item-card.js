@@ -1,8 +1,9 @@
 import { MESSAGES } from '../../shared/messages.js';
 import { formatFullDate, toSafeHttpUrl } from '../../shared/utils.js';
-import { ALL_CATEGORIES_ID, SAVE_LIMITS } from '../../shared/constants.js';
+import { ALL_CATEGORIES_ID, EXPORT_FORMATS, SAVE_LIMITS } from '../../shared/constants.js';
 import { createConfirmBox, createElement, createKeywordList } from '../../shared/components.js';
 import { splitByMatches } from '../../core/search/highlight.js';
+import { createSelectMenu } from '../../shared/select-menu.js';
 import { createKebabMenu } from './kebab-menu.js';
 
 const M = MESSAGES.dashboard.library;
@@ -52,9 +53,10 @@ function renderEditForm(item, editing, categories, handlers) {
     element.addEventListener('input', () => onInput(element.value));
     return element;
   };
+  // control이 드롭다운이면 { id, element } 모양이다. 라벨 id는 드롭다운이 "라벨, 지금 값"으로 읽히게 쓴다.
   const field = (labelText, control, hint) => createElement('div', { className: 'stack stack--tight' }, [
-    createElement('label', { className: 'field-label', text: labelText, attrs: { for: control.id } }),
-    control,
+    createElement('label', { className: 'field-label', text: labelText, attrs: { id: `${control.id}-label`, for: control.id } }),
+    control.element ?? control,
     hint ? createElement('p', { className: 'hint', text: hint }) : null,
   ]);
 
@@ -67,10 +69,17 @@ function renderEditForm(item, editing, categories, handlers) {
   ));
   const note = bind(createElement('textarea', { className: 'field', attrs: { id: `edit-note-${id}`, rows: 3, maxlength: SAVE_LIMITS.NOTE } }),
     editing.note, (value) => { editing.note = value; });
-  const category = createElement('select', { className: 'field', attrs: { id: `edit-category-${id}` } },
-    categories.map((entry) => createElement('option', { text: entry.name, attrs: { value: entry.id } })));
-  bind(category, editing.categoryId, (value) => { editing.categoryId = value; });
-  category.addEventListener('change', () => { editing.categoryId = category.value; });
+  const categoryId = `edit-category-${id}`;
+  const category = {
+    id: categoryId,
+    element: createSelectMenu({
+      id: categoryId,
+      labelId: `${categoryId}-label`,
+      options: categories.map((entry) => ({ value: entry.id, label: entry.name })),
+      value: editing.categoryId,
+      onChange: (value) => { editing.categoryId = value; },
+    }).element,
+  };
 
   const save = createElement('button', {
     className: 'btn btn--primary btn--small',
@@ -99,7 +108,7 @@ function renderEditForm(item, editing, categories, handlers) {
 }
 
 /**
- * 케밥 메뉴(⋮): [원본 보기] [수정하기] [이동하기 ▸ 카테고리 목록] [삭제하기].
+ * 케밥 메뉴(⋮): [원본 보기] [수정하기] [이동하기 › 카테고리 목록] [내보내기 › 파일 형식] [삭제하기].
  * 원본 보기는 안전한 http·https 주소가 있는 웹 글에만 둔다. (파일은 원본을 저장하지 않는다)
  * @param {import('../../core/storage/item-model.js').Item} item
  * @param {import('../../core/storage/item-model.js').Category[]} categories
@@ -120,6 +129,13 @@ function renderItemMenu(item, categories, handlers) {
           label: category.name,
           checked: category.id === item.categoryId,
           onSelect: () => handlers.moveItem(item.id, category.id),
+        })),
+      },
+      {
+        label: M.menuExport,
+        children: EXPORT_FORMATS.map((formatId) => ({
+          label: M.exportFormats[formatId],
+          onSelect: () => handlers.exportItem(item.id, formatId),
         })),
       },
       { label: M.menuDelete, onSelect: () => handlers.startDelete(item.id) },

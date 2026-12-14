@@ -1,11 +1,13 @@
-import { SOURCE_MODES, TEXT_LENGTH_LIMIT } from '../../shared/constants.js';
+import { SOURCE_CHOICES, SOURCE_MODES, TEXT_LENGTH_LIMIT } from '../../shared/constants.js';
 import { FORMATS, findFormat } from '../../shared/formats.js';
 import { MESSAGES } from '../../shared/messages.js';
 import { formatNumber } from '../../shared/utils.js';
-import { createElement } from '../../shared/components.js';
+import { createChip, createElement } from '../../shared/components.js';
+import { createSelectMenu } from '../../shared/select-menu.js';
 import { checkLength, detectLanguage } from '../../core/extract/text.js';
 import { renderRunStatus } from './run-status.js';
 import { createFileCard } from './file-card.js';
+import { createSourceChoice } from './source-choice.js';
 
 const M = MESSAGES.panel.setup;
 const BUSY_RUN_STATES = Object.freeze(['preparing', 'running', 'downloading']);
@@ -123,105 +125,137 @@ function renderSourceCard(sourceState, { onReload, onAllowAllSites, siteAccess }
   }
 
   return createElement('section', { className: 'source-card', attrs: { 'aria-label': M.currentPage, 'aria-live': 'polite' } }, [
-    createElement('div', { className: 'source-card__body' }, [
-      createElement('p', { className: 'source-card__label', text: M.currentPage }),
-      ...lines,
-    ]),
+    createElement('div', { className: 'source-card__body' }, lines),
     reload,
   ]);
 }
 
 /**
- * 형식 고르기: 드롭다운 하나와 고른 형식의 설명 한 줄.
+ * 고른 형식의 항목 이름(예: 주제 · 발언자 · 주장 · 근거)을 작은 칩으로 보여 준다.
+ * @param {string} formatId
+ * @returns {HTMLElement[]}
+ */
+function renderSectionChips(formatId) {
+  return (findFormat(formatId)?.sections ?? []).map((section) => createChip(section.label, 'plain'));
+}
+
+/**
+ * 형식 고르기: 드롭다운 하나와 고른 형식의 항목 칩.
  * @param {string} formatId 처음 고른 형식 (마지막에 쓴 형식, prd.md F-201)
  * @param {(formatId: string) => void} onChange
  * @returns {HTMLElement}
  */
 function renderFormatSelect(formatId, onChange) {
-  const select = createElement('select', { className: 'field format-select', attrs: { id: 'summary-format', 'aria-describedby': 'summary-format-description' } });
-  for (const format of FORMATS) {
-    select.append(createElement('option', { text: format.label, attrs: { value: format.id, selected: format.id === formatId } }));
-  }
-  const description = createElement('p', {
-    className: 'hint',
-    text: findFormat(formatId)?.description ?? '',
-    attrs: { id: 'summary-format-description' },
-  });
-  select.addEventListener('change', () => {
-    description.textContent = findFormat(select.value)?.description ?? '';
-    onChange(select.value);
+  const description = createElement('div', {
+    className: 'chip-list',
+    attrs: { id: 'summary-format-description', 'aria-label': M.formatSections },
+  }, renderSectionChips(formatId));
+  const select = createSelectMenu({
+    id: 'summary-format',
+    labelId: 'summary-format-label',
+    describedBy: 'summary-format-description',
+    options: FORMATS.map((format) => ({ value: format.id, label: format.label })),
+    value: formatId,
+    onChange: (value) => {
+      description.replaceChildren(...renderSectionChips(value));
+      onChange(value);
+    },
   });
   return createElement('div', { className: 'stack stack--tight' }, [
-    createElement('label', { className: 'field-label', text: M.formatLabel, attrs: { for: 'summary-format' } }),
-    select,
+    createElement('label', { className: 'field-label', text: M.formatLabel, attrs: { id: 'summary-format-label', for: 'summary-format' } }),
+    select.element,
     description,
   ]);
 }
 
 /**
- * [요약 설정] 탭: 형식을 고르고 [요약하기]를 누르면 드래그한 글(없으면 페이지 전체)을 요약한다.
- * 파일은 올리면 바로 요약한다. 진행 상황이 자주 바뀌므로 바뀌는 부분만 다시 그린다. (키보드 포커스를 지키기 위해)
+ * [요약하기] 탭: 대상(이 페이지·파일)과 형식을 고르고 [요약하기]를 누른다.
+ * 페이지는 드래그한 글이 있으면 그 글을, 없으면 페이지 전체를 요약한다. 파일은 올리면 바로 요약하고,
+ * 형식을 바꿔 [요약하기]를 누르면 같은 파일을 다시 요약한다.
+ * 진행 상황이 자주 바뀌므로 바뀌는 부분만 다시 그린다. (키보드 포커스를 지키기 위해)
  * @param {Object} options
  * @param {string} options.formatId
+ * @param {string} options.sourceChoice SOURCE_CHOICES 값
  * @param {SourceState} options.sourceState
  * @param {RunState} options.runState
  * @param {SiteAccessState} options.siteAccess
  * @param {import('./file-card.js').FileState} options.fileState
  * @param {(file: File) => void} options.onFile  파일을 고르거나 끌어놓았다
+ * @param {(choice: string) => void} options.onChoiceChange
  * @param {(formatId: string) => void} options.onFormatChange
  * @param {() => void} options.onReload
  * @param {() => void} options.onAllowAllSites
  * @param {(sourceMode: string) => void} options.onSummarize
+ * @param {() => void} options.onSummarizeFile
  * @param {() => void} options.onDownload
  * @returns {{ element: HTMLElement, update: (state: { sourceState: SourceState, runState: RunState, siteAccess: SiteAccessState, fileState: import('./file-card.js').FileState }) => void }}
  */
 export function renderSetupTab(options) {
-  const { formatId, onFormatChange, onReload, onAllowAllSites, onSummarize, onDownload, onFile } = options;
+  const { formatId, onFormatChange, onReload, onAllowAllSites, onSummarize, onSummarizeFile, onDownload, onFile } = options;
   let current = { sourceState: options.sourceState, runState: options.runState, siteAccess: options.siteAccess, fileState: options.fileState };
+  let choice = options.sourceChoice;
   const cardHandlers = () => ({ onReload, onAllowAllSites, siteAccess: current.siteAccess });
   const isBusy = () => BUSY_RUN_STATES.includes(current.runState.status) || current.fileState.status === 'reading';
 
   const fileCard = createFileCard({ fileState: current.fileState, onFile });
-  const summarizeButton = createElement('button', { className: 'btn btn--primary btn--block btn--large', attrs: { type: 'button' } });
+  const sourceArea = createElement('div', { className: 'setup__source' });
+  const sourceChoice = createSourceChoice({
+    choice,
+    onChange: (next) => {
+      choice = next;
+      options.onChoiceChange(next);
+      update(current);
+    },
+  });
+
+  const summarizeButton = createElement('button', { className: 'btn btn--primary btn--block btn--large', text: M.summarize, attrs: { type: 'button' } });
   summarizeButton.addEventListener('click', () => {
     // 연달아 눌러도 한 번만 요약한다. (요약을 시작하면 바로 busy 상태가 된다)
-    if (isBusy() || current.sourceState.status !== 'ready') return;
+    if (isBusy()) return;
+    if (choice === SOURCE_CHOICES.FILE) {
+      if (current.fileState.status === 'ready') onSummarizeFile();
+      return;
+    }
+    if (current.sourceState.status !== 'ready') return;
     onSummarize(pickSourceMode(current.sourceState.value));
   });
 
-  let sourceCard = renderSourceCard(current.sourceState, cardHandlers());
   let runStatus = renderRunStatus(current.runState, onDownload);
 
-  function updateSummarizeButton() {
+  function canSummarize() {
+    if (choice === SOURCE_CHOICES.FILE) return current.fileState.status === 'ready';
     const { sourceState } = current;
-    const mode = sourceState.status === 'ready' ? pickSourceMode(sourceState.value) : SOURCE_MODES.PAGE;
-    summarizeButton.textContent = mode === SOURCE_MODES.SELECTION ? M.summarizeSelection : M.summarizePage;
-    // 선택한 글은 길이가 맞지 않아도 누를 수 있게 두고, 누르면 이유를 안내한다.
-    const canSummarize = sourceState.status === 'ready'
-      && (mode === SOURCE_MODES.SELECTION || Boolean(checkSource(SOURCE_MODES.PAGE, sourceState.value).text));
-    summarizeButton.disabled = !canSummarize || isBusy();
+    if (sourceState.status !== 'ready') return false;
+    // 드래그한 글은 길이가 맞지 않아도 누를 수 있게 두고, 누르면 이유를 안내한다.
+    return pickSourceMode(sourceState.value) === SOURCE_MODES.SELECTION
+      || Boolean(checkSource(SOURCE_MODES.PAGE, sourceState.value).text);
   }
 
   function update(next) {
     current = next;
-    const nextCard = renderSourceCard(next.sourceState, cardHandlers());
-    sourceCard.replaceWith(nextCard);
-    sourceCard = nextCard;
+    const busy = isBusy();
+    if (choice === SOURCE_CHOICES.FILE) {
+      if (sourceArea.firstChild !== fileCard.element) sourceArea.replaceChildren(fileCard.element);
+    } else {
+      sourceArea.replaceChildren(renderSourceCard(next.sourceState, cardHandlers()));
+    }
 
     const nextRun = renderRunStatus(next.runState, onDownload);
     runStatus.replaceWith(nextRun);
     runStatus = nextRun;
 
-    fileCard.update(next.fileState, isBusy());
-    updateSummarizeButton();
+    fileCard.update(next.fileState, busy);
+    sourceChoice.setDisabled(busy);
+    summarizeButton.disabled = !canSummarize() || busy;
   }
 
-  const element = createElement('div', { className: 'stack setup' }, [
-    sourceCard,
-    fileCard.element,
-    renderFormatSelect(formatId, onFormatChange),
-    summarizeButton,
-    runStatus,
+  const element = createElement('div', { className: 'setup' }, [
+    createElement('div', { className: 'stack' }, [
+      sourceChoice.element,
+      sourceArea,
+      renderFormatSelect(formatId, onFormatChange),
+    ]),
+    createElement('div', { className: 'setup__footer' }, [runStatus, summarizeButton]),
   ]);
   update(current);
   return { element, update };

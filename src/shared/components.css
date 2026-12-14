@@ -151,6 +151,29 @@ mark {
   font-size: var(--fs-md);
 }
 
+/* 로고와 이름을 버튼으로 쓸 때(사이드 패널: 대시보드 열기, 대시보드: 저장소로 가기).
+   버튼 모양은 지우고 글자처럼 보이게 한다. */
+.brand--button {
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.brand--button:hover .brand__name {
+  color: var(--accent-strong);
+}
+
+.brand--button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* ── 버튼 ── */
 .btn {
   display: inline-flex;
@@ -252,9 +275,11 @@ mark {
   cursor: pointer;
 }
 
+/* 고른 칸은 바탕 위에 떠 있는 흰 알약처럼 보이게 한다. */
 .segmented__option:has(input:checked) {
-  background: var(--accent);
-  color: var(--color-on-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
 }
 
 .segmented__option:has(input:focus-visible) {
@@ -351,6 +376,113 @@ mark {
 
 textarea.field {
   resize: vertical;
+}
+
+/* 드롭다운(shared/select-menu.js): 둥근 칸을 누르면 바로 아래에 목록이 이어 붙어 펼쳐진다.
+   펼치면 칸의 아래 모서리를 펴고 목록의 아래 모서리를 둥글게 해서 하나의 둥근 상자처럼 보이게 한다. */
+.select-menu {
+  position: relative;
+  min-width: 0;
+}
+
+.select-menu__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-soft);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-radius var(--transition-fast);
+}
+
+.select-menu__button:hover {
+  background: var(--accent-soft);
+}
+
+.select-menu__button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.select-menu__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 펼침 표시: 글자색을 따르는 작은 꺾쇠. 펼치면 위를 향한다. */
+.select-menu__chevron {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.select-menu.is-open .select-menu__chevron {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.select-menu.is-open .select-menu__button {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface-soft);
+}
+
+.select-menu__list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.select-menu__list[hidden] {
+  display: none;
+}
+
+.select-menu__list:focus {
+  outline: none;
+}
+
+.select-menu__option {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.select-menu__option.is-active {
+  background: var(--accent-soft);
+}
+
+.select-menu__option[aria-selected='true'] {
+  font-weight: var(--fw-bold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-menu__button,
+  .select-menu__chevron {
+    transition: none;
+  }
 }
 
 .field-label {

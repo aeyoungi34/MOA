@@ -5,6 +5,9 @@
 import { ALL_CATEGORIES_ID } from '../shared/constants.js';
 import { MESSAGES } from '../shared/messages.js';
 import { libraryActions } from './library-actions.js';
+import { buildExportFile } from '../core/export/export-file.js';
+import { downloadFile } from './download.js';
+import { logFailure, logStep } from '../shared/debug-log.js';
 
 const M = MESSAGES.dashboard.library;
 
@@ -154,6 +157,37 @@ export function createLibraryController({ getData, reload, render }) {
       // 고른 카테고리만 보고 있으면 옮긴 글이 목록에서 빠지므로, 안내 문구로 포커스를 옮긴다.
       const stillShown = ui.categoryId === ALL_CATEGORIES_ID || ui.categoryId === categoryId;
       render(result.ok && stillShown ? itemButton(id) : '.library__notice');
+    },
+
+    // ── 내보내기 (케밥 메뉴의 [내보내기]) ──
+    /**
+     * @param {string} id
+     * @param {string} formatId EXPORT_FORMATS 중 하나
+     */
+    exportItem(id, formatId) {
+      const item = findItem(id);
+      if (!item) return;
+      const result = buildExportFile(item, formatId, {
+        categoryName: findCategory(item.categoryId)?.name ?? '',
+        now: new Date(),
+      });
+      if (!result.ok) {
+        logFailure('내보내기 파일 만들기 실패', { 형식: formatId, 오류코드: result.code });
+        ui.notice = M.exportFailed;
+        render(itemButton(id));
+        return;
+      }
+      try {
+        downloadFile(result.value);
+      } catch (error) {
+        logFailure('내려받기 실패', { 형식: formatId, 오류: error?.name });
+        ui.notice = M.exportFailed;
+        render(itemButton(id));
+        return;
+      }
+      logStep('✓ 내보내기', { 형식: formatId });
+      ui.notice = M.exported(item.title, M.exportFormats[formatId]);
+      render(itemButton(id));
     },
 
     // ── 요약 삭제 ──

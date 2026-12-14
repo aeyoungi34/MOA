@@ -1,7 +1,7 @@
-import { DASHBOARD_VIEWS, DEFAULT_APPEARANCE, PANEL_TABS } from '../shared/constants.js';
+import { DASHBOARD_VIEWS, PANEL_TABS, SOURCE_CHOICES } from '../shared/constants.js';
 import { DEFAULT_FORMAT_ID } from '../shared/formats.js';
 import { MESSAGES } from '../shared/messages.js';
-import { applyAppearance } from '../shared/theme/theme.js';
+import { startAppearanceSync } from './appearance-sync.js';
 import { createTabs, fillMessageText } from '../shared/components.js';
 import { loadLastFormat } from '../core/storage/settings.js';
 import { watchDataChanged } from '../core/storage/change-signal.js';
@@ -25,6 +25,8 @@ const BUSY_RUN_STATES = Object.freeze(['preparing', 'running', 'downloading']);
 const state = {
   tab: PANEL_TABS.SETUP,
   formatId: DEFAULT_FORMAT_ID,
+  /** [이 페이지]·[파일] 중 고른 것. 탭을 오가도 유지한다. */
+  sourceChoice: SOURCE_CHOICES.PAGE,
   /** @type {import('./views/setup-tab.js').SourceState} */
   sourceState: { status: 'loading' },
   /** @type {import('./views/setup-tab.js').RunState} */
@@ -124,7 +126,7 @@ const { handleSelectionChanged, consumeSelectionRequest } = createSelectionHandl
   summarize: (request) => summaryFlow.summarize(request),
 });
 
-const { handleFile } = createFileHandlers({
+const { handleFile, summarizeFile } = createFileHandlers({
   state,
   isBusy,
   refreshSetup,
@@ -198,11 +200,14 @@ function renderContent() {
     resultView = null;
     setupView = renderSetupTab({
       formatId: state.formatId,
+      sourceChoice: state.sourceChoice,
       sourceState: state.sourceState,
       runState: state.runState,
       siteAccess: state.siteAccess,
       fileState: state.fileState,
       onFile: handleFile,
+      onChoiceChange: (choice) => { state.sourceChoice = choice; },
+      onSummarizeFile: summarizeFile,
       onFormatChange: (formatId) => { state.formatId = formatId; },
       onReload: () => loadSource(),
       onAllowAllSites: handleAllowAllSites,
@@ -245,7 +250,8 @@ function renderTabs() {
 }
 
 async function init() {
-  applyAppearance(DEFAULT_APPEARANCE);
+  // 화면 설정은 기다리지 않는다. 읽는 동안에는 기본 화면으로 보인다.
+  startAppearanceSync();
   fillMessageText(document, MESSAGES);
   elements.openDashboard.addEventListener('click', () => requestOpenDashboard(elements.status));
   elements.brand.addEventListener('click', () => requestOpenDashboard(elements.status));

@@ -44,7 +44,7 @@ function findMessage(messages, path) {
 }
 
 /**
- * HTML에 적힌 data-msg, data-msg-placeholder, data-msg-aria-label 속성을 문구로 채운다.
+ * HTML에 적힌 data-msg, data-msg-placeholder, data-msg-aria-label, data-msg-title 속성을 문구로 채운다.
  * 문구를 messages.js 한 곳에서 관리하기 위해서다.
  * @param {ParentNode} root
  * @param {object} messages
@@ -54,6 +54,7 @@ export function fillMessageText(root, messages) {
     ['data-msg', (element, text) => { element.textContent = text; }],
     ['data-msg-placeholder', (element, text) => { element.setAttribute('placeholder', text); }],
     ['data-msg-aria-label', (element, text) => { element.setAttribute('aria-label', text); }],
+    ['data-msg-title', (element, text) => { element.setAttribute('title', text); }],
   ];
   for (const [attribute, apply] of targets) {
     for (const element of root.querySelectorAll(`[${attribute}]`)) {
