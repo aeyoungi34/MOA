@@ -1,8 +1,10 @@
-import { STATS_RECENT_DAYS } from '../../shared/constants.js';
+import { STATS_HISTORY_YEARS, STATS_RECENT_DAYS } from '../../shared/constants.js';
 import { MESSAGES } from '../../shared/messages.js';
 import { formatNumber, toneAt } from '../../shared/utils.js';
 import { createCatImage, createChip, createElement } from '../../shared/components.js';
 import { countItemsByCategory } from '../../core/stats/aggregate.js';
+import { buildYearMonthlyCounts, listAvailableYears } from '../../core/stats/monthly.js';
+import { renderMonthlyCard } from './monthly-chart.js';
 
 const M = MESSAGES.dashboard.stats;
 
@@ -13,17 +15,22 @@ const M = MESSAGES.dashboard.stats;
  */
 
 /**
- * @typedef {Object} StatsSummary
- * @property {number} summaryCount
+ * @typedef {Object} StatsSummary 열람·검색 기록을 붙이기 전까지는 예시 값(demo-data.js)이다.
  * @property {CountEntry[]} topTopics
  * @property {CountEntry[]} topKeywords
  */
 
+/**
+ * @param {string} title
+ * @param {number | null} value 읽지 못했으면 null (숫자 대신 –)
+ * @param {string} unit
+ * @param {string} hint
+ */
 function renderNumberCard(title, value, unit, hint) {
   return createElement('section', { className: 'card stat-card' }, [
     createElement('h2', { className: 'stat-card__title', text: title }),
     createElement('p', { className: 'stat-card__value' }, [
-      createElement('span', { className: 'stat-card__number', text: formatNumber(value) }),
+      createElement('span', { className: 'stat-card__number', text: value === null ? '–' : formatNumber(value) }),
       createElement('span', { className: 'stat-card__unit', text: unit }),
     ]),
     createElement('p', { className: 'hint', text: hint }),
@@ -100,18 +107,35 @@ function renderFrequentCard(stats) {
 /**
  * [통계] 탭
  * @param {Object} options
- * @param {{ categoryId: string }[]} options.items
+ * @param {{ categoryId: string, createdAt: string }[]} options.items
  * @param {{ id: string, name: string }[]} options.categories
+ * @param {string[] | null} options.summaryDates 요약 실행 시각 (읽지 못했으면 null)
+ * @param {Date} options.now
+ * @param {{ year: number | null, view: 'chart' | 'table', onYearChange: (year: number) => void, onViewChange: (view: 'chart' | 'table') => void }} options.monthly
+ *   year가 null이면 올해. 고른 해가 목록에 없으면(기록이 지워졌을 때) 올해를 보여 준다.
  * @param {StatsSummary} options.stats
  * @returns {HTMLElement}
  */
-export function renderStats({ items, categories, stats }) {
+export function renderStats({ items, categories, summaryDates, now, stats, monthly }) {
+  const savedDates = items.map((item) => item.createdAt);
+  const runDates = summaryDates ?? [];
+  const years = listAvailableYears([...savedDates, ...runDates], now, STATS_HISTORY_YEARS);
+  const year = years.includes(monthly.year) ? monthly.year : now.getFullYear();
+  const counts = buildYearMonthlyCounts({ savedDates, summaryDates: runDates, year, now });
   return createElement('div', { className: 'stats' }, [
     createElement('div', { className: 'stats__top' }, [
       renderNumberCard(M.savedTitle, items.length, M.savedUnit, M.savedHint),
-      renderNumberCard(M.summaryTitle, stats.summaryCount, M.summaryUnit, M.summaryHint),
+      renderNumberCard(M.summaryTitle, summaryDates?.length ?? null, M.summaryUnit, summaryDates ? M.summaryHint : M.summaryLoadFailed),
       renderInterestCard(stats.topKeywords),
     ]),
+    renderMonthlyCard(counts, {
+      year,
+      years,
+      view: monthly.view,
+      summariesAvailable: summaryDates !== null,
+      onYearChange: monthly.onYearChange,
+      onViewChange: monthly.onViewChange,
+    }),
     createElement('div', { className: 'stats__bottom' }, [
       renderCategoryChart(countItemsByCategory(items, categories)),
       renderFrequentCard(stats),

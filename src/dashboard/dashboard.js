@@ -20,6 +20,11 @@ const state = {
   query: '',
   /** @type {{ status: 'loading' } | { status: 'error' } | { status: 'ready', items: Object[], categories: Object[], skipped: number }} */
   data: { status: 'loading' },
+  /** @type {string[] | null} 요약 실행 시각 목록. 읽지 못했으면 null (통계에서 안내한다) */
+  summaryDates: [],
+  // 통계의 월별 기록에서 고른 연도(null이면 올해)와 보기 방식. 데이터가 바뀌어 다시 그려도 유지한다.
+  /** @type {{ year: number | null, view: 'chart' | 'table' }} */
+  monthly: { year: null, view: 'chart' },
   // 바꾸면 바로 저장해서 사이드 패널과 다른 대시보드 탭도 같은 화면 설정을 쓴다.
   appearance: sanitizeAppearance(DEFAULT_APPEARANCE),
 };
@@ -59,7 +64,8 @@ const library = createLibraryController({
 
 /** 저장소를 다시 읽는다. 그리기는 부르는 쪽이 한다. */
 async function loadData() {
-  const result = await libraryActions.load();
+  const [result, events] = await Promise.all([libraryActions.load(), libraryActions.loadSummaryEvents()]);
+  state.summaryDates = events.ok ? events.value.map((event) => event.at) : null;
   state.data = result.ok ? { status: 'ready', ...result.value } : { status: 'error' };
   library.dropStaleState();
 }
@@ -117,8 +123,24 @@ function renderContent() {
   const { items = [], categories = [] } = state.data.status === 'ready' ? state.data : {};
   const view =
     state.view === DASHBOARD_VIEWS.STATS
-      // 요약 횟수와 자주 찾은 키워드는 기록 저장(통계 단계)을 붙이기 전까지 예시 값이다.
-      ? renderStats({ items, categories, stats: DEMO_STATS })
+      // 자주 찾은 주제·키워드는 열람·검색 기록을 붙이기 전까지 예시 값이다.
+      ? renderStats({
+        items,
+        categories,
+        summaryDates: state.summaryDates,
+        now: new Date(),
+        stats: DEMO_STATS,
+        monthly: {
+          ...state.monthly,
+          onYearChange: (year) => {
+            state.monthly.year = year;
+            renderContent();
+            // 다시 그린 뒤에도 연도 고르기에 포커스를 둔다. (키보드로 계속 고를 수 있게)
+            document.getElementById('monthly-year')?.focus();
+          },
+          onViewChange: (view) => { state.monthly.view = view; },
+        },
+      })
       : renderLibrary({ data: state.data, query: state.query, ui: library.ui, handlers: library.handlers });
   elements.content.replaceChildren(view);
 }

@@ -19,6 +19,11 @@ const MIGRATIONS = [
       createdAt: new Date().toISOString(),
     });
   },
+  // 2: 요약 실행 기록 (통계의 요약 횟수). 시각 순으로 찾고 오래된 것을 지우려고 시각 색인을 둔다.
+  (db) => {
+    const events = db.createObjectStore(DATABASE.STORES.SUMMARY_EVENTS, { keyPath: 'id', autoIncrement: true });
+    events.createIndex(DATABASE.INDEXES.EVENTS_BY_TIME, 'at');
+  },
 ];
 
 /** 저장소 스키마 버전 */

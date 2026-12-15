@@ -145,8 +145,8 @@ export const STORAGE_KEYS = Object.freeze({
  */
 export const DATABASE = Object.freeze({
   NAME: 'moa',
-  STORES: Object.freeze({ ITEMS: 'items', CATEGORIES: 'categories' }),
-  INDEXES: Object.freeze({ ITEMS_BY_CATEGORY: 'byCategory' }),
+  STORES: Object.freeze({ ITEMS: 'items', CATEGORIES: 'categories', SUMMARY_EVENTS: 'summaryEvents' }),
+  INDEXES: Object.freeze({ ITEMS_BY_CATEGORY: 'byCategory', EVENTS_BY_TIME: 'byTime' }),
 });
 
 /** 저장하는 글의 길이 한도. 비정상적으로 큰 값이 저장소에 들어가지 않도록 막는다. */
@@ -168,6 +168,9 @@ export const ALL_CATEGORIES_ID = 'all';
 export const DEFAULT_CATEGORY_ID = 'uncategorized';
 
 export const STATS_RECENT_DAYS = 30;
+
+// 요약 실행 기록을 보관하는 햇수 (올해 포함). 더 오래된 기록은 새로 기록할 때 지운다. 월별 통계도 이 기간의 연도만 고를 수 있다. (2026-12-15 사용자 결정)
+export const STATS_HISTORY_YEARS = 100;
 
 export const APPEARANCE_OPTIONS = Object.freeze({
   themes: Object.freeze(['clean', 'pastel']),

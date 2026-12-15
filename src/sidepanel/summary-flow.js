@@ -4,6 +4,7 @@
  */
 import { DEFAULT_CATEGORY_ID } from '../shared/constants.js';
 import { saveLastFormat } from '../core/storage/settings.js';
+import { recordSummaryRun } from '../core/storage/events.js';
 import { prepareEngine, runSummary } from '../core/ai/summary-service.js';
 import { downloadBuiltinModel } from '../core/ai/builtin.js';
 import { logFailure, logStep, startTimer } from '../shared/debug-log.js';
@@ -55,6 +56,9 @@ export function createSummaryFlow({ getFormatId, setRunState, onSummarized, onUn
         ...result,
       });
       logStep(`✓ 요약 완료 → [요약본] 탭 표시 (총 ${elapsed()})`);
+      // 통계의 요약 횟수. 기록에 실패해도 요약 결과는 그대로 보여 준다.
+      recordSummaryRun({ format: result.format, engine: result.engine })
+        .catch((error) => logFailure('요약 실행 기록 실패', { 오류: error?.code ?? error?.name }));
     } catch (error) {
       logFailure(`요약 실패 (총 ${elapsed()})`, { 오류코드: error?.code ?? error?.name ?? 'unknown' });
       setRunState({ status: 'error', code: error?.code ?? 'unknown' });

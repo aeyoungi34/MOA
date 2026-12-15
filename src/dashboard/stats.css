@@ -1,0 +1,133 @@
+/* 통계 탭의 [월별 기록] 카드: 선 그래프와 표. 색은 모두 테마 변수에서 가져온다. */
+.monthly__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.monthly__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.monthly__year {
+  min-width: 120px;
+}
+
+.monthly__chart[hidden],
+.monthly-table[hidden] {
+  display: none;
+}
+
+/* 범례: 선 모양(실선·점선)과 점 모양을 그래프와 똑같이 보여 준다. */
+.line-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  list-style: none;
+}
+
+.line-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.line-legend__swatch {
+  width: 24px;
+  border-top: 2px solid var(--color-link);
+}
+
+.line-legend__swatch--summaries {
+  border-top: 2px dashed var(--color-text-muted);
+}
+
+.line-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.line-chart__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.line-chart__tick {
+  fill: var(--color-text-muted);
+  font-family: inherit;
+  /* 그래프 좌표(viewBox) 안의 크기라 화면 너비에 맞춰 함께 늘고 준다. */
+  font-size: var(--fs-sm);
+}
+
+.line-chart__line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-chart__series--saved .line-chart__line {
+  stroke: var(--color-link);
+}
+
+.line-chart__series--summaries .line-chart__line {
+  stroke: var(--color-text-muted);
+  stroke-dasharray: 6 5;
+}
+
+.line-chart__marker {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.line-chart__marker--saved {
+  fill: var(--color-link);
+}
+
+.line-chart__marker--summaries {
+  fill: var(--color-text-muted);
+}
+
+/* 표 보기 */
+.monthly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-table th,
+.monthly-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--divider-width) solid var(--color-border);
+  text-align: right;
+}
+
+.monthly-table th:first-child {
+  text-align: left;
+}
+
+.monthly-table thead th {
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+}
+
+.monthly-table tbody th {
+  font-weight: var(--fw-regular);
+}
+
+.monthly-table tfoot th,
+.monthly-table tfoot td {
+  border-bottom: 0;
+  font-weight: var(--fw-bold);
+}

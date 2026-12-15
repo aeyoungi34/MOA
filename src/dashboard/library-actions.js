@@ -4,6 +4,7 @@
 import { MESSAGES } from '../shared/messages.js';
 import { deleteItem, listItems, updateItem } from '../core/storage/items.js';
 import { countItemsInCategory, createCategory, deleteCategory, listCategories, renameCategory } from '../core/storage/categories.js';
+import { listSummaryEvents } from '../core/storage/events.js';
 import { logFailure, logStep } from '../shared/debug-log.js';
 
 /**
@@ -50,6 +51,8 @@ export const libraryActions = Object.freeze({
   renameCategory: (id, name) => attempt('카테고리 이름 바꾸기', () => renameCategory(id, name)),
   /** @param {string} id */
   deleteCategory: (id) => attempt('카테고리 삭제', () => deleteCategory(id)),
+  /** 통계의 요약 실행 기록 (보관 기간 안의 것만) */
+  loadSummaryEvents: () => attempt('요약 실행 기록 불러오기', listSummaryEvents),
   /** @param {string} id */
   countItems: (id) => attempt('카테고리 항목 수 세기', () => countItemsInCategory(id)),
 });
